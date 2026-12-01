@@ -1,11 +1,39 @@
 import React from 'react';
-import { screen } from '@testing-library/react';
+import { screen, fireEvent, within } from '@testing-library/react';
 import { renderWithGraphite } from '../../../test-helpers/render-with-graphite';
 import { DayTimeline } from '../DayTimeline';
+import { TimelineSegment } from '../../../utils/analytics';
+import { Project } from '../../../types';
+
+const projects: Project[] = [
+  {
+    id: 'p1',
+    name: '案件A',
+    description: '',
+    monthlyCapacity: 0.4,
+    isArchived: false,
+    createdAt: '',
+    updatedAt: '',
+  },
+];
+
+const segment = (over: Partial<TimelineSegment>): TimelineSegment => ({
+  id: 's1',
+  projectId: 'p1',
+  left: 20,
+  width: 10,
+  startTime: new Date(2026, 11, 1, 9, 30).toISOString(),
+  endTime: new Date(2026, 11, 1, 11, 15).toISOString(),
+  minutes: 105,
+  isRunning: false,
+  ...over,
+});
 
 describe('DayTimeline', () => {
   it('両端を除く毎時に区切り線を引き、3時間ごとの線を強調する', () => {
-    renderWithGraphite(<DayTimeline segments={[]} nowPosition={null} />);
+    renderWithGraphite(
+      <DayTimeline segments={[]} nowPosition={null} projects={projects} />
+    );
 
     const lines = screen.getAllByTestId('timeline-hour-line');
     // 6:00〜21:00 の帯なので、7時〜20時の14本
@@ -18,11 +46,47 @@ describe('DayTimeline', () => {
   });
 
   it('区切り線は時刻に対応する位置に置く', () => {
-    renderWithGraphite(<DayTimeline segments={[]} nowPosition={null} />);
+    renderWithGraphite(
+      <DayTimeline segments={[]} nowPosition={null} projects={projects} />
+    );
 
     const nine = screen
       .getAllByTestId('timeline-hour-line')
       .find((l) => l.dataset.hour === '9');
     expect(nine).toHaveStyle({ left: '20%' });
+  });
+
+  it('区間にホバーすると、プロジェクト名・時間帯・分数を表示する', async () => {
+    renderWithGraphite(
+      <DayTimeline
+        segments={[segment({})]}
+        nowPosition={null}
+        projects={projects}
+      />
+    );
+
+    fireEvent.mouseOver(screen.getByTestId('timeline-segment'));
+
+    const tooltip = await screen.findByRole('tooltip');
+    expect(within(tooltip).getByText('案件A')).toBeInTheDocument();
+    expect(
+      within(tooltip).getByText('9:30 – 11:15 · 105 min')
+    ).toBeInTheDocument();
+  });
+
+  it('計測中の区間は、終了時刻の代わりに「計測中」と表示する', async () => {
+    renderWithGraphite(
+      <DayTimeline
+        segments={[segment({ isRunning: true, minutes: 42 })]}
+        nowPosition={null}
+        projects={projects}
+      />
+    );
+
+    fireEvent.mouseOver(screen.getByTestId('timeline-segment'));
+
+    expect(
+      await screen.findByText('9:30 – 計測中 · 42 min')
+    ).toBeInTheDocument();
   });
 });

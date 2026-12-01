@@ -10,6 +10,12 @@ export interface TimelineSegment {
   left: number;
   /** 帯に対する幅（%） */
   width: number;
+  /** 以下はツールチップ用。帯で切れても記録そのものの値を持つ */
+  startTime: string;
+  endTime: string;
+  minutes: number;
+  /** 計測中の区間。endTime は現在時刻 */
+  isRunning: boolean;
 }
 
 const startOfDay = (d: Date) =>
@@ -32,17 +38,19 @@ export const getTodaySegments = (
   return entries
     .filter((e) => isSameDay(e.startTime, now))
     .map((e) => {
-      const s = Math.max(from, new Date(e.startTime).getTime());
-      const f = Math.min(
-        to,
-        new Date(e.startTime).getTime() +
-          calculateDuration(e.startTime, e.endTime)
-      );
+      const begin = new Date(e.startTime).getTime();
+      const duration = calculateDuration(e.startTime, e.endTime);
+      const s = Math.max(from, begin);
+      const f = Math.min(to, begin + duration);
       return {
         id: e.id,
         projectId: e.projectId,
         left: ((s - from) / span) * 100,
         width: (Math.max(0, f - s) / span) * 100,
+        startTime: e.startTime,
+        endTime: new Date(begin + duration).toISOString(),
+        minutes: Math.round(duration / 60_000),
+        isRunning: false,
       };
     })
     .filter((seg) => seg.width > 0);
