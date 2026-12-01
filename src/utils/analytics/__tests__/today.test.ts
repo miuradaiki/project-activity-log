@@ -33,6 +33,21 @@ const project = (id: string, isArchived = false): Project => ({
 const NOW = new Date(2026, 10, 26, 13, 30);
 
 describe('getTodaySegments', () => {
+  it('帯で切れても、ツールチップ用に記録そのものの時刻と分数を持つ', () => {
+    const entries = [
+      entry('early', 'p1', '2026-11-26T05:00:00', '2026-11-26T07:00:00'),
+    ];
+
+    const [segment] = getTodaySegments(entries, NOW);
+
+    expect(segment).toMatchObject({
+      startTime: new Date('2026-11-26T05:00:00').toISOString(),
+      endTime: new Date('2026-11-26T07:00:00').toISOString(),
+      minutes: 120,
+      isRunning: false,
+    });
+  });
+
   it('今日の記録を 6:00〜21:00 の帯に対する位置と幅（%）に変換する', () => {
     const entries = [
       entry('a', 'p1', '2026-11-26T09:00:00', '2026-11-26T10:30:00'),

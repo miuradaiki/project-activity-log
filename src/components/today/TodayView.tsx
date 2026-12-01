@@ -89,7 +89,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
     };
     return [
       ...done,
-      ...getTodaySegments([running], now, TIMELINE_START, TIMELINE_END),
+      ...getTodaySegments([running], now, TIMELINE_START, TIMELINE_END).map(
+        (s) => ({ ...s, isRunning: true })
+      ),
     ];
   }, [timeEntries, isRunning, activeProject, startTime, now]);
 
@@ -181,6 +183,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       <DayTimeline
         segments={segments}
+        projects={projects}
         nowPosition={nowPosition}
         startHour={TIMELINE_START}
         endHour={TIMELINE_END}
