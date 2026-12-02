@@ -32,7 +32,12 @@ const segment = (over: Partial<TimelineSegment>): TimelineSegment => ({
 describe('DayTimeline', () => {
   it('両端を除く毎時に区切り線を引き、3時間ごとの線を強調する', () => {
     renderWithGraphite(
-      <DayTimeline segments={[]} nowPosition={null} projects={projects} />
+      <DayTimeline
+        segments={[]}
+        nowPosition={null}
+        projects={projects}
+        todayTotalMs={0}
+      />
     );
 
     const lines = screen.getAllByTestId('timeline-hour-line');
@@ -47,7 +52,12 @@ describe('DayTimeline', () => {
 
   it('区切り線は時刻に対応する位置に置く', () => {
     renderWithGraphite(
-      <DayTimeline segments={[]} nowPosition={null} projects={projects} />
+      <DayTimeline
+        segments={[]}
+        nowPosition={null}
+        projects={projects}
+        todayTotalMs={0}
+      />
     );
 
     const nine = screen
@@ -62,6 +72,7 @@ describe('DayTimeline', () => {
         segments={[segment({})]}
         nowPosition={null}
         projects={projects}
+        todayTotalMs={0}
       />
     );
 
@@ -80,6 +91,7 @@ describe('DayTimeline', () => {
         segments={[segment({ isRunning: true, minutes: 42 })]}
         nowPosition={null}
         projects={projects}
+        todayTotalMs={0}
       />
     );
 
@@ -88,5 +100,19 @@ describe('DayTimeline', () => {
     expect(
       await screen.findByText('9:30 – 計測中 · 42 min')
     ).toBeInTheDocument();
+  });
+
+  it('見出しの右に今日の作業時間を h:mm で表示する', () => {
+    renderWithGraphite(
+      <DayTimeline
+        segments={[]}
+        nowPosition={null}
+        projects={projects}
+        todayTotalMs={(6 * 60 + 18) * 60_000}
+      />
+    );
+
+    expect(screen.getByText('今日の作業時間')).toBeInTheDocument();
+    expect(screen.getByText('6:18')).toBeInTheDocument();
   });
 });

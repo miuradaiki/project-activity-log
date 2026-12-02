@@ -6,11 +6,14 @@ import { TimelineSegment } from '../../utils/analytics';
 import { Project } from '../../types';
 import { projectColorManager } from '../../utils/colorUtils';
 import { GraphiteCard } from '../ui/graphite/GraphiteCard';
+import { formatClock } from '../../utils/formatters';
 
 interface DayTimelineProps {
   segments: TimelineSegment[];
   /** ツールチップにプロジェクト名を出すために使う */
   projects: Project[];
+  /** 見出しの右に出す今日の作業時間 */
+  todayTotalMs: number;
   /** 現在時刻の位置（%）。帯の外なら null */
   nowPosition: number | null;
   startHour?: number;
@@ -64,6 +67,7 @@ const SegmentTooltip: React.FC<{ segment: TimelineSegment; name: string }> = ({
 export const DayTimeline: React.FC<DayTimelineProps> = ({
   segments,
   projects,
+  todayTotalMs,
   nowPosition,
   startHour = 6,
   endHour = 21,
@@ -79,8 +83,36 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
 
   return (
     <GraphiteCard>
-      <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
-        {t('today.timeline')}
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: 2,
+        }}
+      >
+        <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
+          {t('today.timeline')}
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75 }}>
+          <Box component="span" sx={{ fontSize: 12, color: 'text.secondary' }}>
+            {t('today.hours.today')}
+          </Box>
+          <Box
+            component="span"
+            sx={(theme) => ({
+              fontFamily: theme.custom.tokens.numberFont,
+              fontSize: 22,
+              fontWeight: 500,
+              fontVariantNumeric: 'tabular-nums',
+            })}
+          >
+            {formatClock(todayTotalMs, false)}
+          </Box>
+          <Box component="span" sx={{ fontSize: 12, color: 'text.secondary' }}>
+            h
+          </Box>
+        </Box>
       </Box>
       <Box
         sx={{

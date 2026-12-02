@@ -46,11 +46,7 @@ export type {
   ProgressStatus,
   MonthOverview,
 } from './project-progress';
-export {
-  getTodaySegments,
-  getTodayProjectHours,
-  getRecentProjects,
-} from './today';
+export { getTodaySegments, getTodayTotalMs, getRecentProjects } from './today';
 export type { TimelineSegment } from './today';
 export { getWeekdayBreakdown } from './report';
 export { getMonthProjectRows, summarizeProjectRows } from './report-projects';

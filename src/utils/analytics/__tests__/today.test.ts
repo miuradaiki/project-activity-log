@@ -1,8 +1,4 @@
-import {
-  getTodaySegments,
-  getTodayProjectHours,
-  getRecentProjects,
-} from '../today';
+import { getTodaySegments, getTodayTotalMs, getRecentProjects } from '../today';
 import { Project, TimeEntry } from '../../../types';
 
 const entry = (
@@ -74,32 +70,24 @@ describe('getTodaySegments', () => {
   });
 });
 
-describe('getTodayProjectHours', () => {
-  it('今日のプロジェクト別時間を多い順に返す', () => {
+describe('getTodayTotalMs', () => {
+  it('今日の記録だけをミリ秒で合計する', () => {
     const entries = [
       entry('a', 'p1', '2026-11-26T09:00:00', '2026-11-26T10:00:00'),
       entry('b', 'p2', '2026-11-26T10:00:00', '2026-11-26T12:30:00'),
-      entry('c', 'p1', '2026-11-26T13:00:00', '2026-11-26T13:30:00'),
       entry('d', 'p2', '2026-11-25T10:00:00', '2026-11-25T12:00:00'),
     ];
 
-    expect(getTodayProjectHours(entries, NOW)).toEqual([
-      { projectId: 'p2', ms: 2.5 * 3600_000 },
-      { projectId: 'p1', ms: 1.5 * 3600_000 },
-    ]);
+    expect(getTodayTotalMs(entries, NOW)).toBe(3.5 * 3600_000);
   });
 
-  it('プロジェクトごとに丸めず、ミリ秒のまま返す（合計が作業履歴とずれないように）', () => {
+  it('プロジェクトごとに丸めず合計する（作業履歴の合計とずれないように）', () => {
     const entries = [
       entry('a', 'p1', '2026-11-26T09:00:00', '2026-11-26T09:20:00'),
       entry('b', 'p2', '2026-11-26T10:00:00', '2026-11-26T10:20:00'),
     ];
 
-    const total = getTodayProjectHours(entries, NOW).reduce(
-      (sum, h) => sum + h.ms,
-      0
-    );
-    expect(total).toBe(40 * 60_000);
+    expect(getTodayTotalMs(entries, NOW)).toBe(40 * 60_000);
   });
 });
 
@@ -133,9 +121,9 @@ describe('終了時刻のない記録', () => {
       endTime: '',
     };
 
-    const hours = getTodayProjectHours([open], NOW);
+    const total = getTodayTotalMs([open], NOW);
     jest.useRealTimers();
 
-    expect(hours).toEqual([{ projectId: 'p1', ms: 1.5 * 3600_000 }]);
+    expect(total).toBe(1.5 * 3600_000);
   });
 });
