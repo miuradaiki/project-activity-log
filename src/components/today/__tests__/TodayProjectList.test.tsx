@@ -61,12 +61,27 @@ describe('TodayProjectList', () => {
     expect(onToggle.mock.calls.map((c) => c[0].id)).toEqual(['ec', 'crm']);
   });
 
-  it('設定の基準時間で目標を計算し、超過は時間付きのタグで示す', () => {
+  it('今月の進捗を、設定の基準時間から計算したバーと割合で示し、超過は時間付きのタグで示す', () => {
     renderList({ baseMonthlyHours: 140 });
 
-    expect(screen.getByText('31.8 / 56h')).toBeInTheDocument();
-    expect(screen.getByText('34.7 / 28h')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: '今月の進捗' })
+    ).toBeInTheDocument();
+    // 31.8 / 56h と 34.7 / 28h
+    expect(screen.getByText('57%')).toBeInTheDocument();
+    expect(screen.getByText('124%')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'EC開発' })).toHaveAttribute(
+      'aria-valuenow',
+      '57'
+    );
     expect(screen.getByText('+6.7h 超過')).toBeInTheDocument();
+  });
+
+  it('追跡のみのプロジェクトはバーを出さず「追跡のみ」と示す', () => {
+    renderList({ projects: [p('study', '学習', 0)], timeEntries: [] });
+
+    expect(screen.getByText('追跡のみ')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
   });
 });
 

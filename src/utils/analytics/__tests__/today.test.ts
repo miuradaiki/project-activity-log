@@ -1,4 +1,9 @@
-import { getTodaySegments, getTodayTotalMs, getRecentProjects } from '../today';
+import {
+  getTodaySegments,
+  getTodayTotalMs,
+  getRecentProjects,
+  getWeekProjectShares,
+} from '../today';
 import { Project, TimeEntry } from '../../../types';
 
 const entry = (
@@ -88,6 +93,54 @@ describe('getTodayTotalMs', () => {
     ];
 
     expect(getTodayTotalMs(entries, NOW)).toBe(40 * 60_000);
+  });
+});
+
+describe('getWeekProjectShares', () => {
+  // NOW は 2026-11-26（木）。週は 11/23（月）〜 11/29（日）
+  it('今週（月〜日）の記録をプロジェクトごとに合計し、割合の大きい順に並べる', () => {
+    const entries = [
+      entry('a', 'p1', '2026-11-23T09:00:00', '2026-11-23T12:00:00'),
+      entry('b', 'p2', '2026-11-24T09:00:00', '2026-11-24T10:00:00'),
+      entry('c', 'p1', '2026-11-26T09:00:00', '2026-11-26T09:30:00'),
+      entry('d', 'p3', '2026-11-29T09:00:00', '2026-11-29T09:30:00'),
+      entry('prev', 'p2', '2026-11-22T09:00:00', '2026-11-22T18:00:00'),
+      entry('next', 'p2', '2026-11-30T09:00:00', '2026-11-30T18:00:00'),
+    ];
+
+    const week = getWeekProjectShares(entries, NOW);
+
+    expect(week.start).toEqual(new Date(2026, 10, 23));
+    expect(week.end).toEqual(new Date(2026, 10, 29));
+    expect(week.totalHours).toBe(5);
+    expect(week.rows).toEqual([
+      { projectId: 'p1', hours: 3.5, share: 0.7 },
+      { projectId: 'p2', hours: 1, share: 0.2 },
+      { projectId: 'p3', hours: 0.5, share: 0.1 },
+    ]);
+  });
+
+  it('日曜日は、その日までの週（前の月曜から）として扱う', () => {
+    const sunday = new Date(2026, 10, 29, 20, 0);
+
+    expect(getWeekProjectShares([], sunday).start).toEqual(
+      new Date(2026, 10, 23)
+    );
+  });
+
+  it('長さ0の記録しかないプロジェクトは行に出さない', () => {
+    const entries = [
+      entry('z', 'p1', '2026-11-24T09:00:00', '2026-11-24T09:00:00'),
+    ];
+
+    expect(getWeekProjectShares(entries, NOW).rows).toEqual([]);
+  });
+
+  it('記録がなければ合計0で行もない', () => {
+    expect(getWeekProjectShares([], NOW)).toMatchObject({
+      totalHours: 0,
+      rows: [],
+    });
   });
 });
 
