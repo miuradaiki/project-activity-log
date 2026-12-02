@@ -9,15 +9,13 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useSettingsContext } from '../../contexts/SettingsContext';
 import { useNow } from '../../hooks/useNow';
 import {
-  getMonthOverview,
   getRecentProjects,
-  getTodayProjectHours,
+  getTodayTotalMs,
   getTodaySegments,
 } from '../../utils/analytics';
 import { projectColorManager } from '../../utils/colorUtils';
 import { PageHeader } from '../ui/PageHeader';
 import { NowCard } from './NowCard';
-import { TodayStats } from './TodayStats';
 import { DayTimeline } from './DayTimeline';
 import { TodayProjectList } from './TodayProjectList';
 
@@ -62,12 +60,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
     () => projects.filter((p) => !p.isArchived),
     [projects]
   );
-  const overview = useMemo(
-    () => getMonthOverview(projects, timeEntries, baseHours),
-    [projects, timeEntries, baseHours]
-  );
-  const todayHours = useMemo(
-    () => getTodayProjectHours(timeEntries, now),
+  const todayTotalMs = useMemo(
+    () => getTodayTotalMs(timeEntries, now),
     [timeEntries, now]
   );
   const segments = useMemo(() => {
@@ -163,27 +157,19 @@ export const TodayView: React.FC<TodayViewProps> = ({
         }
       />
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '1.35fr 1fr' },
-          gap: 2,
-        }}
-      >
-        <NowCard
-          activeProject={activeProject}
-          isRunning={isRunning}
-          startTime={startTime}
-          recentProjects={getRecentProjects(projects, timeEntries, 3)}
-          onStart={onToggleProject}
-          onStop={onStop}
-        />
-        <TodayStats todayHours={todayHours} monthOverview={overview} />
-      </Box>
+      <NowCard
+        activeProject={activeProject}
+        isRunning={isRunning}
+        startTime={startTime}
+        recentProjects={getRecentProjects(projects, timeEntries, 3)}
+        onStart={onToggleProject}
+        onStop={onStop}
+      />
 
       <DayTimeline
         segments={segments}
         projects={projects}
+        todayTotalMs={todayTotalMs}
         nowPosition={nowPosition}
         startHour={TIMELINE_START}
         endHour={TIMELINE_END}

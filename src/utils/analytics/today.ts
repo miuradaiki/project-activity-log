@@ -56,24 +56,11 @@ export const getTodaySegments = (
     .filter((seg) => seg.width > 0);
 };
 
-export const getTodayProjectHours = (
-  entries: TimeEntry[],
-  now: Date
-): { projectId: string; ms: number }[] => {
-  const totals = new Map<string, number>();
+/** 今日の作業時間の合計。丸めると作業履歴の合計とずれるため、丸めは表示するときに1回だけ行う */
+export const getTodayTotalMs = (entries: TimeEntry[], now: Date): number =>
   entries
     .filter((e) => isSameDay(e.startTime, now))
-    .forEach((e) => {
-      const ms = calculateDuration(e.startTime, e.endTime);
-      totals.set(e.projectId, (totals.get(e.projectId) ?? 0) + ms);
-    });
-  return (
-    Array.from(totals.entries())
-      // ここで丸めると合計が作業履歴とずれるため、丸めは表示するときに1回だけ行う
-      .map(([projectId, ms]) => ({ projectId, ms }))
-      .sort((a, b) => b.ms - a.ms)
-  );
-};
+    .reduce((sum, e) => sum + calculateDuration(e.startTime, e.endTime), 0);
 
 export const getRecentProjects = (
   projects: Project[],
