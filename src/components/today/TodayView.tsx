@@ -12,12 +12,14 @@ import {
   getRecentProjects,
   getTodayTotalMs,
   getTodaySegments,
+  getWeekProjectShares,
 } from '../../utils/analytics';
 import { projectColorManager } from '../../utils/colorUtils';
 import { PageHeader } from '../ui/PageHeader';
 import { NowCard } from './NowCard';
 import { DayTimeline } from './DayTimeline';
 import { TodayProjectList } from './TodayProjectList';
+import { WeekShareCard } from './WeekShareCard';
 
 const TIMELINE_START = 6;
 const TIMELINE_END = 21;
@@ -62,6 +64,10 @@ export const TodayView: React.FC<TodayViewProps> = ({
   );
   const todayTotalMs = useMemo(
     () => getTodayTotalMs(timeEntries, now),
+    [timeEntries, now]
+  );
+  const week = useMemo(
+    () => getWeekProjectShares(timeEntries, now),
     [timeEntries, now]
   );
   const segments = useMemo(() => {
@@ -175,15 +181,25 @@ export const TodayView: React.FC<TodayViewProps> = ({
         endHour={TIMELINE_END}
       />
 
-      <TodayProjectList
-        projects={projects}
-        timeEntries={timeEntries}
-        baseMonthlyHours={baseHours}
-        activeProjectId={activeProject?.id ?? null}
-        isRunning={isRunning}
-        onToggle={onToggleProject}
-        onCreateProject={onCreateProject}
-      />
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '5fr 6fr' },
+          gap: 2.75,
+          alignItems: 'stretch',
+        }}
+      >
+        <WeekShareCard week={week} projects={projects} />
+        <TodayProjectList
+          projects={projects}
+          timeEntries={timeEntries}
+          baseMonthlyHours={baseHours}
+          activeProjectId={activeProject?.id ?? null}
+          isRunning={isRunning}
+          onToggle={onToggleProject}
+          onCreateProject={onCreateProject}
+        />
+      </Box>
 
       {children}
     </Box>

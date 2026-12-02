@@ -62,6 +62,61 @@ export const getTodayTotalMs = (entries: TimeEntry[], now: Date): number =>
     .filter((e) => isSameDay(e.startTime, now))
     .reduce((sum, e) => sum + calculateDuration(e.startTime, e.endTime), 0);
 
+export interface WeekProjectShare {
+  projectId: string;
+  /** 小数1桁に丸めた時間 */
+  hours: number;
+  /** 週の合計に対する割合（丸めない） */
+  share: number;
+}
+
+export interface WeekShares {
+  /** 月曜 0:00 */
+  start: Date;
+  /** 日曜 0:00（表示用。集計は日曜いっぱいまで含む） */
+  end: Date;
+  totalHours: number;
+  rows: WeekProjectShare[];
+}
+
+const DAY = 24 * HOUR;
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** 今週（月〜日）の作業をプロジェクトごとの割合にする。開始日の週で数える */
+export const getWeekProjectShares = (
+  entries: TimeEntry[],
+  now: Date
+): WeekShares => {
+  const start = startOfDay(now);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const from = start.getTime();
+  const to = end.getTime() + DAY;
+
+  const byProject = new Map<string, number>();
+  entries.forEach((e) => {
+    const t = new Date(e.startTime).getTime();
+    if (t < from || t >= to) return;
+    byProject.set(
+      e.projectId,
+      (byProject.get(e.projectId) ?? 0) +
+        calculateDuration(e.startTime, e.endTime)
+    );
+  });
+  const totalMs = Array.from(byProject.values()).reduce((a, b) => a + b, 0);
+  const rows = Array.from(byProject.entries())
+    .filter(([, ms]) => ms > 0)
+    .map(([projectId, ms]) => ({
+      projectId,
+      hours: round1(ms / HOUR),
+      share: ms / totalMs,
+    }))
+    .sort((a, b) => b.share - a.share);
+
+  return { start, end, totalHours: round1(totalMs / HOUR), rows };
+};
+
 export const getRecentProjects = (
   projects: Project[],
   entries: TimeEntry[],

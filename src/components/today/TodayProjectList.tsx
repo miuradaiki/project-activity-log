@@ -52,7 +52,19 @@ export const TodayProjectList: React.FC<TodayProjectListProps> = ({
   }
 
   return (
-    <GraphiteCard padding="6px 20px">
+    <GraphiteCard padding="18px 20px 6px" sx={{ height: '100%' }}>
+      <Box
+        component="h2"
+        sx={{
+          m: 0,
+          mb: 0.5,
+          fontSize: 12,
+          fontWeight: 400,
+          color: 'text.secondary',
+        }}
+      >
+        {t('today.month.progress')}
+      </Box>
       {visible.map((project, i) => {
         const progress = getProjectMonthProgress(
           project,
@@ -67,10 +79,7 @@ export const TodayProjectList: React.FC<TodayProjectListProps> = ({
             key={project.id}
             sx={{
               display: 'grid',
-              gridTemplateColumns: {
-                xs: '28px 1fr 90px',
-                md: '28px 1fr 220px 110px',
-              },
+              gridTemplateColumns: '28px 1fr 80px 64px',
               alignItems: 'center',
               gap: 1.75,
               py: 1.5,
@@ -116,7 +125,7 @@ export const TodayProjectList: React.FC<TodayProjectListProps> = ({
               </Box>
               {isOver && <OverTag hours={progress.overHours} />}
             </Box>
-            <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+            <Box>
               {!progress.isTrackingOnly && (
                 <ProgressMeter
                   ratio={progress.ratio}
@@ -134,8 +143,8 @@ export const TodayProjectList: React.FC<TodayProjectListProps> = ({
               }}
             >
               {progress.isTrackingOnly
-                ? `${progress.actualHours}h`
-                : `${progress.actualHours} / ${progress.targetHours}h`}
+                ? t('today.tracking')
+                : `${Math.round(progress.ratio * 100)}%`}
             </Typography>
           </Box>
         );
