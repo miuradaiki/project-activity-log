@@ -9,6 +9,10 @@ A desktop app that records the time you spend on multiple projects and shows you
 Set a monthly base number of hours and an allocation (%) for each project. The app then shows actual vs. target hours and the daily pace you need for the rest of the month.
 All data stays on your machine and is never sent anywhere.
 
+![Today screen with a running timer, today's timeline, this week's split and this month's progress](./docs/images/today.png)
+
+<sub>Screenshots show the Japanese UI. English is available in Settings.</sub>
+
 ## Quick Start
 
 ```bash
@@ -22,9 +26,14 @@ npm run electron:dev
 
 ## Screens
 
-- **Today** (`Ctrl+1`): Start and stop the timer, see today's hours, monthly progress, required daily pace and a timeline. Add past entries manually and search, edit or delete your history. The timer keeps running through system sleep and stops automatically after 8 hours
+- **Today** (`Ctrl+1`): Start and stop the timer, and see today's timeline with total hours, this week's split by project (donut chart) and this month's progress per project. Add past entries manually and search, edit or delete your history. The timer keeps running through system sleep and stops automatically after 8 hours
 - **Projects** (`Ctrl+2`): Create projects, set monthly allocations, and track progress. Filter by status, sort, search and archive. Projects with 0% allocation are "tracking only"
 - **Reports** (`Ctrl+3`): Monthly utilization summary, weekday hours by week, and per-project results. Browse previous months
+
+| Projects                                       | Reports                                      |
+| ---------------------------------------------- | -------------------------------------------- |
+| ![Projects screen](./docs/images/projects.png) | ![Reports screen](./docs/images/reports.png) |
+
 - **Settings** (`Ctrl+,`): Monthly base hours (80–200), theme, language (Japanese / English) and CSV import
 
 ## Keyboard Shortcuts
