@@ -1,3 +1,4 @@
+/* global process, console, localStorage -- Node で動き、localStorage は page.evaluate 内（ブラウザ側）で使う */
 // README 用のスクリーンショットを撮る。
 // 使い方: npm run build してから node scripts/capture-readme-screenshots.mjs
 // サンプルデータを .test-user-data に書き込み、アプリを NODE_ENV=test で起動して docs/images/ に保存する。
