@@ -379,7 +379,12 @@ describe('useTimerController', () => {
     });
 
     it('8時間以上前の状態は復元せず、開始から8時間分を記録として保存する', async () => {
-      jest.useRealTimers();
+      // 開始から8時間が0時をまたぐと日ごとに分割され、1日目が 23:59:59.999 で終わって合計が 1ms 減る。
+      // 実行時刻で結果が変わらないよう、日をまたがない時刻に固定する
+      jest.useFakeTimers({
+        now: new Date('2026-12-04T12:00:00+09:00'),
+        advanceTimers: true,
+      });
       const localStorageMock = window.localStorage as jest.Mocked<
         typeof window.localStorage
       >;
