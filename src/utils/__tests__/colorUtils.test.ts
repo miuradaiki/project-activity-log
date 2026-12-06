@@ -79,6 +79,35 @@ describe('colorUtils', () => {
         expect(manager.getColorById('b')).toBe(PROJECT_COLORS[5]);
       });
 
+      test('アーカイブ済みより先にアクティブなプロジェクトへ色を割り当て、アクティブ同士で重複させない', () => {
+        // 12件中2件がアーカイブ → アクティブ10件はパレット10色で重複なし
+        const projects = Array.from({ length: 12 }, (_, i) =>
+          createMockProject({
+            id: `p${i}`,
+            name: `P${i}`,
+            isArchived: i === 1 || i === 2,
+          })
+        );
+
+        manager.initializeColors(projects);
+
+        const activeColors = projects
+          .filter((p) => !p.isArchived)
+          .map((p) => manager.getColorById(p.id));
+        expect(new Set(activeColors).size).toBe(10);
+      });
+
+      test('自動の色は他のプロジェクトが保存済みの色を避ける', () => {
+        const projects = [
+          createProject('a', 'A'),
+          createMockProject({ id: 'b', name: 'B', color: PROJECT_COLORS[0] }),
+        ];
+
+        manager.initializeColors(projects);
+
+        expect(manager.getColorById('a')).toBe(PROJECT_COLORS[1]);
+      });
+
       test('pickUnusedColor は他のプロジェクトがまだ使っていない色を返す', () => {
         const projects = [
           createMockProject({ id: 'a', name: 'A', color: PROJECT_COLORS[0] }),
@@ -86,6 +115,16 @@ describe('colorUtils', () => {
         ];
 
         expect(manager.pickUnusedColor(projects)).toBe(PROJECT_COLORS[2]);
+      });
+
+      test('pickUnusedColor は全色使用済みなら、アーカイブ済みだけが使っている色を返す', () => {
+        const projects = Array.from({ length: 10 }, (_, i) =>
+          createMockProject({ id: `p${i}`, name: `P${i}`, isArchived: i === 0 })
+        );
+        manager.initializeColors(projects);
+        const archivedColor = manager.getColorById('p0');
+
+        expect(manager.pickUnusedColor(projects)).toBe(archivedColor);
       });
 
       test('空のプロジェクトリストで初期化できる', () => {
