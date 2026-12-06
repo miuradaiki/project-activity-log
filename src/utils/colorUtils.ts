@@ -16,8 +16,33 @@ export const PROJECT_COLORS = [
   '#6E8BA8', // スレート
 ];
 
-const effectiveColor = (project: Project, index: number): string =>
-  project.color ?? PROJECT_COLORS[index % PROJECT_COLORS.length];
+// 色を保存していないプロジェクトに、なるべく重複しない色を割り当てる。
+// 保存済みの色は予約扱いにし、アクティブなプロジェクトを先に埋めることで、
+// パレットが足りないときの重複がアーカイブ済み側に寄るようにする。
+const assignColors = (projects: Project[]): Map<string, string> => {
+  const assigned = new Map<string, string>();
+  const used = new Set<string>();
+  projects.forEach((p) => {
+    if (p.color) {
+      assigned.set(p.id, p.color);
+      used.add(p.color);
+    }
+  });
+
+  const unsaved = projects.filter((p) => !p.color);
+  const ordered = [
+    ...unsaved.filter((p) => !p.isArchived),
+    ...unsaved.filter((p) => p.isArchived),
+  ];
+  ordered.forEach((p, i) => {
+    const color =
+      PROJECT_COLORS.find((c) => !used.has(c)) ??
+      PROJECT_COLORS[i % PROJECT_COLORS.length];
+    assigned.set(p.id, color);
+    used.add(color);
+  });
+  return assigned;
+};
 
 // プロジェクトIDと色のマッピングを管理するクラス
 export class ProjectColorManager {
@@ -35,17 +60,20 @@ export class ProjectColorManager {
 
   // プロジェクトリストから色のマッピングを初期化（保存された色を優先する）
   public initializeColors(projects: Project[]): void {
-    this.colorMap.clear();
-    projects.forEach((project, index) => {
-      this.colorMap.set(project.id, effectiveColor(project, index));
-    });
+    this.colorMap = assignColors(projects);
   }
 
-  // 新しいプロジェクト用に、既存のプロジェクトとかぶらない色を選ぶ
+  // 新しいプロジェクト用に、既存のプロジェクトとかぶらない色を選ぶ。
+  // 全色使用済みなら、せめてアクティブなプロジェクトとはかぶらない色を選ぶ
   public pickUnusedColor(projects: Project[]): string {
-    const used = new Set(projects.map((p, i) => effectiveColor(p, i)));
+    const assigned = assignColors(projects);
+    const used = new Set(assigned.values());
+    const usedByActive = new Set(
+      projects.filter((p) => !p.isArchived).map((p) => assigned.get(p.id))
+    );
     return (
       PROJECT_COLORS.find((c) => !used.has(c)) ??
+      PROJECT_COLORS.find((c) => !usedByActive.has(c)) ??
       PROJECT_COLORS[projects.length % PROJECT_COLORS.length]
     );
   }
